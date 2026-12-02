@@ -86,7 +86,7 @@ mahiko_spells.registerFancySpell("hot_streak", {
     _use_duration = 6,
     _cooldown = 15,
     on_use = function(itemstack, user, pointed_thing)
-        local object = core.add_entity(user:get_pos(), "mahiko_spells:fired_up")
+        local object = core.add_entity(user:get_pos(), "mahiko_spells:hot_streak")
         if not object then
             return
         end
@@ -125,7 +125,8 @@ mahiko_spells.registerSimpleSpell("fireball", {
         local entity = core.add_entity(pos, "mahiko_spells:fireball")
         if entity then
             local luaentity = entity:get_luaentity()
-            luaentity:activate(velocity, FIREBALL_LIFETIME)
+            --luaentity:activate(velocity, FIREBALL_LIFETIME)
+            luaentity:activate(dir)
             luaentity.sender = user:get_player_name()
             return true
         end

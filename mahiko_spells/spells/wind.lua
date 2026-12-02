@@ -10,12 +10,11 @@ local WHIRLWIND_VELOCITY_Y = 4
 
 local function setGravity(name, num)
     local player = core.get_player_by_name(name)
-    if not player then
-        return
+    if player then
+        player:set_physics_override({
+            gravity = num,
+        })
     end
-    player:set_physics_override({
-        gravity = num,
-    })
 end
 
 mahiko_spells.registerFancySpell("weightlessness", {

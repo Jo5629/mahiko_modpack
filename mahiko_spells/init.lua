@@ -27,6 +27,7 @@ local MP = core.get_modpath(core.get_current_modname())
 
 dofile(MP .. "/update_wear.lua")
 dofile(MP .. "/api.lua")
+--dofile(MP .. "/items.lua")
 dofile(MP .. "/nodes.lua")
 dofile(MP .. "/entities.lua")
 

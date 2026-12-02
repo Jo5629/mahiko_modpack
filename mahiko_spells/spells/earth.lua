@@ -7,7 +7,23 @@ local HURLER_PPOS_OFFSET_Y = 1.15
 local HURLER_PPOS_MULT = 1.5
 local HURLER_VELOCITY_MULT = 30
 local HURLER_NODE_DESPAWN = 3
+local MASONRY_WIDTH = 5 -- Must be an odd integer.
 local MASONRY_HEIGHT = 4
+local MASONRY_OFFSET = function(w, h)
+    w = w or MASONRY_WIDTH
+    h = h or MASONRY_HEIGHT
+    local offset = (w - 1) / 2
+    return {
+        x = {
+            {x = offset, y = h - 1, z = 0},
+            {x = offset, y = 0, z = 0}
+        },
+        z = {
+            {x = 0, y = h - 1, z = offset},
+            {x = 0, y = 0, z = offset}
+        },
+    }
+end
 local EXCAVATOR_HEIGHT = 3
 local EXCAVATOR_WIDTH = 5
 local CONTAMINATOR_OFFSET = 1
@@ -23,6 +39,7 @@ local MOLERAT_DIRECTIONS = {
     E = vector.new(-1, 0, 0),
     W = vector.new(1, 0, 0),
 }
+local DORAGATE_MULT = 75
 
 local posCache = {}
 mahiko_spells.registerSimpleSpell("hurler", {
@@ -50,14 +67,13 @@ mahiko_spells.registerSimpleSpell("hurler", {
 
         ppos.y = ppos.y + HURLER_PPOS_OFFSET_Y
         ppos = ppos + vector.multiply(dir, HURLER_PPOS_MULT)
-        local velocity = vector.multiply(dir, HURLER_VELOCITY_MULT)
 
         local entity = core.add_entity(ppos, "mahiko_spells:node_explosive")
         if not entity then
             return
         end
         local luaentity = entity:get_luaentity()
-        luaentity:activate(node, velocity, HURLER_NODE_DESPAWN)
+        luaentity:activate(dir, node)
 
         posCache[name] = nil
         return true
@@ -119,9 +135,23 @@ mahiko_spells.registerSimpleSpell("masonry", {
             return
         end
 
-        for oldpos, node in pairs(mahiko_utils.getFacingNodes(user, pointed_thing)) do
-            oldpos.y = oldpos.y + MASONRY_HEIGHT
-            core.place_node(oldpos, node)
+        local pointed = pointed_thing.under
+        local positions = mahiko_utils.getNodes(user, pointed, MASONRY_WIDTH, MASONRY_HEIGHT, MASONRY_OFFSET)
+        table.sort(positions, function(a, b)
+            return a.y < b.y
+        end)
+
+        for i, oldpos in ipairs(positions) do
+            local oldnode = core.get_node(oldpos)
+            if not mahiko_utils.isEarthNode(oldpos) then
+                goto continue
+            end
+            core.remove_node(oldpos)
+            local pos = vector.new(oldpos.x, oldpos.y + MASONRY_HEIGHT, oldpos.z)
+            core.after(0.05 * i, function(pos, node)
+                core.set_node(pos, node)
+            end, pos, oldnode)
+            ::continue::
         end
         return true
     end,
@@ -260,6 +290,47 @@ mahiko_spells.registerSimpleSpell("molerat", {
     end,
 })
 
+--[[
+local doragateStep = function(self, dtime, moveresult)
+    local object = self.object
+    if not moveresult or not self._sender then
+        return
+    end
+    for _, collision in pairs(moveresult.collisions) do
+        local ctype = collision.type
+        if ctype == "node" then
+            local pos = collision.node_pos
+            if mahiko_utils.isEarthNode(pos) and mahiko_utils.random(1, 10) == 1 then
+                core.dig_node(pos)
+            end
+            object:remove()
+            return
+        end
+        if ctype == "object" then
+            local ref = collision.object
+            local puncher = core.get_player_by_name(self._sender)
+            if mahiko_utils.canPunch(ref, puncher) then
+                mahiko_damage.punch(ref, puncher, 1, {
+                    damage_groups = {fleshy = 8, choppy = 10},
+                }, nil)
+                ref:add_velocity({x = 0, y = 0.25, z = 0})
+                object:remove()
+                return
+            end
+        end
+    end
+    if self._velocity then
+        object:set_velocity(self._velocity)
+    end
+end
+]]
+
+local function randomEarthNode(pool)
+    pool = pool or {"default:stone", "default:cobble", "default:permafrost", "default:mossycobble", "default:dirt", "default:sand"}
+    local index = mahiko_utils.random(#pool)
+    return pool[index]
+end
+
 mahiko_spells.registerSimpleSpell("doragate", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
@@ -267,8 +338,30 @@ mahiko_spells.registerSimpleSpell("doragate", {
         "Left-click: launch rocks as bullets."
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 10,
+    on_use = function(itemstack, user, pointed_thing)
+        local pos = user:get_pos()
+        pos.y = pos.y + user:get_properties().eye_height
+
+        local dir = user:get_look_dir()
+        for i = 1, mahiko_utils.random(20, 30) do
+            local newpos = vector.copy(pos) + mahiko_utils.offset(1)
+            core.after(0.05 * i, function(newpos)
+                local entity = core.add_entity(newpos, "mahiko_spells:doragate_node")
+                if not entity then
+                    return
+                end
+
+                local luaentity = entity:get_luaentity()
+                luaentity:activate(dir, {name = randomEarthNode()})
+                luaentity._sender = user:get_player_name()
+            end, newpos)
+        end
+        return true
+    end,
 })
 
+--[[ USE THIS IN THE FUTURE?
 mahiko_spells.registerSimpleSpell("bargland", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
@@ -277,29 +370,4 @@ mahiko_spells.registerSimpleSpell("bargland", {
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
 })
-
---[[ USE THIS IN THE FUTURE?
-local function propel(pos, node, velocity)
-    core.remove_node(pos)
-    local entity = core.add_entity(pos, "mahiko_spells:node")
-    if entity then
-        entity:get_luaentity():activate(node, velocity, 3)
-    end
-end
-
-on_use = function(itemstack, user, pointed_thing)
-    if pointed_thing.type ~= "node" then
-        return
-    end
-
-    local dir = vector.direction(user:get_pos(), pointed_thing.under)
-    dir.y = 0
-    for oldpos, node in pairs(mahiko_utils.getFacingNodes(user, pointed_thing)) do
-        oldpos.y = oldpos.y + 4
-        core.set_node(oldpos, node)
-        local speed = mahiko_utils.random(15, 20)
-        propel(oldpos, node, vector.multiply(dir, speed))
-    end
-    return true
-end,
 ]]

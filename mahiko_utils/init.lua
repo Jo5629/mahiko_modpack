@@ -8,11 +8,11 @@ local function GET_OFFSETS(w, h)
     h = h or HEIGHT
     local offset = (w - 1) / 2
     return {
-        X = {
+        x = {
             {x = offset, y = 0, z = 0},
             {x = offset, y = h - 1, z = 0},
         },
-        Z = {
+        z = {
             {x = 0, y = 0, z = offset},
             {x = 0, y = h - 1, z = offset},
         },
@@ -28,9 +28,9 @@ function mahiko_utils.getNodes(player, pos, w, h, offsetFunc)
     local offsets = {}
     local cdir = mahiko_utils.getCardinalDirection(player)
     if cdir == "N" or cdir == "S" then
-        offsets = wallOffsets.X
+        offsets = wallOffsets.x
     elseif cdir == "E" or cdir == "W" then
-        offsets = wallOffsets.Z
+        offsets = wallOffsets.z
     end
 
     local positions = {}
@@ -96,25 +96,48 @@ function mahiko_utils.random(min, max)
     return pcg:next()
 end
 
-local WIDTH = 5 -- Must be an odd integer.
-local HEIGHT = 4
-local EARTH_GROUPS = {"mahiko_earth", "sand", "soil", "stone"} --"gravel"}
-
-local function GET_OFFSETS(w, h)
-    w = w or WIDTH
-    h = h or HEIGHT
-    local offset = (w - 1) / 2
-    return {
-        X = {
-            {x = offset, y = h - 1, z = 0},
-            {x = offset, y = 0, z = 0}
-        },
-        Z = {
-            {x = 0, y = h - 1, z = offset},
-            {x = 0, y = 0, z = offset}
-        },
-    }
+function mahiko_utils.offset(spread, precision)
+    precision = precision or 10000
+    local vals = {}
+    for i = 1, 3 do
+        local num = mahiko_utils.random(-precision, precision) / precision
+        table.insert(vals, num * spread)
+    end
+    local vec = vector.new(vals[1], vals[2], vals[3])
+    return vec
 end
+
+function mahiko_utils.multTable(t, n)
+    local o = {}
+    for i, base in pairs(t) do
+        if type(base) == "number" then
+            o[i] = base * n
+        else
+            o[i] = base
+        end
+    end
+    return o
+end
+
+function mahiko_utils.canPunch(receiver, puncher)
+    if not receiver or not puncher then
+        return false
+    end
+    local rluaentity = receiver:get_luaentity()
+    local pluaentity = puncher:get_luaentity()
+    if rluaentity and pluaentity then
+        return rluaentity.name ~= pluaentity.name
+    end
+    if puncher:is_player() then
+        if receiver:is_player() then
+            return receiver ~= puncher
+        end
+        return true
+    end
+    return false
+end
+
+local EARTH_GROUPS = {"mahiko_earth", "sand", "soil", "stone"} --"gravel"}
 
 function mahiko_utils.getCardinalDirection(player)
     local radians = player:get_look_horizontal()
@@ -130,33 +153,6 @@ function mahiko_utils.getCardinalDirection(player)
         direction = "E"
     end
     return direction
-end
-
-function mahiko_utils.getFacingNodes(user, pointed_thing, w, h)
-    local wallOffsets = GET_OFFSETS(w, h)
-    local offsets = {}
-    local cdir = mahiko_utils.getCardinalDirection(user)
-    if cdir == "N" or cdir == "S" then
-        offsets = wallOffsets.X
-    elseif cdir == "E" or cdir == "W" then
-        offsets = wallOffsets.Z
-    end
-
-    local pos = pointed_thing.under
-
-    local positions = {}
-    local pos1 = vector.subtract(pos, offsets[1])
-    local pos2 = vector.add(pos, offsets[2])
-    for x = pos1.x, pos2.x do
-    for y = pos1.y, pos2.y do
-    for z = pos1.z, pos2.z do
-        local oldpos = {x = x, y = y, z = z}
-        positions[oldpos] = core.get_node(oldpos)
-        core.remove_node(oldpos)
-    end
-    end
-    end
-    return positions
 end
 
 function mahiko_utils.placeNode(pos, node, placer)

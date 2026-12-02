@@ -81,6 +81,15 @@ register("condenser", {
     "bucket:bucket_water",
 }, 2)
 
+register("frostbite", {
+    "default:ice 32",
+    "default:snowblock 32",
+}, 6)
+
+register("nepthear", {
+    "default:ice 64",
+}, 10)
+
 register("hurler", {
     "default:dirt 4",
 }, 4)
@@ -104,6 +113,11 @@ register("molerat", {
     "default:dirt 4",
     "default:stone 4",
 }, 4)
+
+register("doragate", {
+    "default:stone 32",
+    "default:mossycobble 32",
+}, 6)
 
 register("weightlessness", {
     "fireflies:firefly_bottle 4",

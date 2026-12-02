@@ -247,8 +247,8 @@ mahiko_spells.registerSimpleSpell("hydrodemolition", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
         COLORIZE(COLORS.WATER, "Hydrodemolition"),
-        "If on a water source, launch a high-power,",
-        "high-damage stream of water.",
+        "Left-click: if on a water source, launch a",
+        "high-power, high-damage stream of water.",
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
     _cooldown = 4,
@@ -258,16 +258,59 @@ mahiko_spells.registerSimpleSpell("nepthear", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
         COLORIZE(COLORS.WATER, "Nepthear"),
-        "Left-click: summon spears of ice and launch them."
+        "Left-click: summon blocks of ice and launch them."
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 12,
+    on_use = function(itemstack, user, pointed_thing)
+        local pos = user:get_pos()
+        pos.y = pos.y + user:get_properties().eye_height
+
+        local dir = user:get_look_dir()
+        for i = 1, mahiko_utils.random(15, 20) do
+            local newpos = vector.copy(pos) + mahiko_utils.offset(0.5)
+            core.after(0.025 * i, function(newpos)
+                local entity = core.add_entity(newpos, "mahiko_spells:nepthear_ice")
+                if not entity then
+                    return
+                end
+
+                local luaentity = entity:get_luaentity()
+                luaentity:activate(dir)
+                luaentity._sender = user:get_player_name()
+            end, newpos)
+        end
+        return true
+    end,
 })
 
 mahiko_spells.registerSimpleSpell("reamstroha", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
         COLORIZE(COLORS.WATER, "Reamstroha"),
-        "Left-click: launch a large sphere of water."
+        "Left-click: launch a large cube of water."
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 8,
+    on_use = function(itemstack, user, pointed_thing)
+        local pos = user:get_pos()
+        pos.y = pos.y + 10
+        local entity = core.add_entity(pos, "mahiko_spells:node")
+        if not entity then
+            return
+        end
+
+        local oldbox = entity:get_properties().collisionbox
+        entity:set_properties({
+            visual_size = {x = 10, y = 10},
+            collisionbox = mahiko_utils.multTable(oldbox, 10),
+            pointable = false,
+            physical = false,
+            backface_culling = false,
+            visual = "cube",
+            textures = {"default_water.png", "default_water.png", "default_water.png", "default_water.png", "default_water.png", "default_water.png"},
+        })
+        entity:set_acceleration(vector.new(0, -4, 0))
+        return true
+    end
 })

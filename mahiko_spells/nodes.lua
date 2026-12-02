@@ -29,7 +29,7 @@ resistantNode("contaminated_dirt", {
 resistantNode("powdered_snow", {
 	description = "Powdered Snow",
 	--tiles = {"default_snow.png^[colorize:#1C809F:47"},
-	tiles = {"default_snow.png^(default_ice.png^[opacity:84)"},
+	tiles = {"default_snow.png^(default_ice.png^[opacity:47)"},
 	post_effect_color = {r = 226, g = 235, b = 240, a = 245},
 	groups = {crumbly = 2, oddly_breakable_by_hand = 1},
 	damage_per_second = 1,
