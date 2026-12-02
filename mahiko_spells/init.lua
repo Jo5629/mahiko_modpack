@@ -9,7 +9,7 @@ mahiko_spells = {
         OTHER = "#D100D1",
         --ELECTRIC = "#E3C609",
     },
-    ELEMENTS = {"fire", "water", "earth", "wind", "healing", "other"},
+    ELEMENTS = {"fire", "water", "earth", "wind", "healing"},--"other"},
     registered_spells = {},
 }
 

@@ -138,6 +138,7 @@ mahiko_spells.registerSimpleSpell("microburst", {
     end,
 })
 
+--[[
 mahiko_spells.registerSimpleSpell("waldgose", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
@@ -147,3 +148,4 @@ mahiko_spells.registerSimpleSpell("waldgose", {
     inventory_image = DEFAULT_SPELL_ICON,
     _cooldown = 6,
 })
+]]

@@ -118,7 +118,6 @@ mahiko_spells.registerSimpleSpell("fireball", {
     _cooldown = 6,
     on_use = function(itemstack, user, pointed_thing)
         local dir = user:get_look_dir()
-        local velocity = vector.multiply(dir, FIREBALL_VELOCITY_MULT)
 
         local pos = user:get_pos()
         pos.y = pos.y + FIREBALL_OFFSET_Y
@@ -133,6 +132,7 @@ mahiko_spells.registerSimpleSpell("fireball", {
     end
 })
 
+--[[
 mahiko_spells.registerSimpleSpell("daosdorg", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
@@ -149,4 +149,30 @@ mahiko_spells.registerSimpleSpell("volizanbel", {
         "Left-click: launch a large blast of fire."
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 10,
+    on_use = function(itemstack, user, pointed_thing)
+        local dir = user:get_look_dir()
+        local origin = user:get_pos()
+        origin.y = origin.y + user:get_properties().eye_height
+
+        local precision = 4
+        for i = 1, 12 * precision do
+            local offset = vector.multiply(dir, i / precision)
+            local pos = origin + offset
+            core.after(0.0001 * i, function(pos)
+                core.add_particle({
+                    pos = pos,
+                    acceleration = {x = 0, y = -0.05, z = 0},
+                    expirationtime = 2.0,
+                    size = 8,
+                    collisiondetection = true,
+                    collision_removal = true,
+                    node = {name = "fire:basic_flame"},
+                })
+            end, pos)
+        end
+
+        return true
+    end
 })
+]]

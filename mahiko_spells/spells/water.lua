@@ -236,22 +236,11 @@ mahiko_spells.registerSimpleSpell("frostbite", {
         end)
 
         for i, npos in ipairs(positions) do
-            core.after(0.065 * (i - 1), tryPowderedSnow, npos, user)
+            core.after(0.1 * (i - 1), tryPowderedSnow, npos, user)
         end
 
         return true
     end,
-})
-
-mahiko_spells.registerSimpleSpell("hydrodemolition", {
-    groups = {mahiko_element = ELEMENT_INT},
-    description = table.concat({
-        COLORIZE(COLORS.WATER, "Hydrodemolition"),
-        "Left-click: if on a water source, launch a",
-        "high-power, high-damage stream of water.",
-    }, "\n"),
-    inventory_image = DEFAULT_SPELL_ICON,
-    _cooldown = 4,
 })
 
 mahiko_spells.registerSimpleSpell("nepthear", {
@@ -284,6 +273,18 @@ mahiko_spells.registerSimpleSpell("nepthear", {
     end,
 })
 
+--[[
+mahiko_spells.registerSimpleSpell("hydrodemolition", {
+    groups = {mahiko_element = ELEMENT_INT},
+    description = table.concat({
+        COLORIZE(COLORS.WATER, "Hydrodemolition"),
+        "Left-click: if on a water source, launch a",
+        "high-power, high-damage stream of water.",
+    }, "\n"),
+    inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 10,
+})
+
 mahiko_spells.registerSimpleSpell("reamstroha", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
@@ -314,3 +315,4 @@ mahiko_spells.registerSimpleSpell("reamstroha", {
         return true
     end
 })
+]]

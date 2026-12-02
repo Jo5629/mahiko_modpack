@@ -213,7 +213,7 @@ mahiko_spells.registerSimpleSpell("contaminator", {
         for z = pos1.z, pos2.z do
             local npos = vector.new(x, y, z)
             core.after(0.025 * i, function(npos, placer)
-                local success = mahiko_utils.placeNode(pos, {name = CONTAMINATED_DIRT}, placer)
+                local success = mahiko_utils.placeNode(npos, {name = CONTAMINATED_DIRT}, placer)
                 if success then
                     local timer = core.get_node_timer(npos)
                     local timeout = mahiko_utils.random(CONTAMINATOR_TRAP_MIN, CONTAMINATOR_TRAP_MAX) / 10
@@ -289,41 +289,6 @@ mahiko_spells.registerSimpleSpell("molerat", {
         return true
     end,
 })
-
---[[
-local doragateStep = function(self, dtime, moveresult)
-    local object = self.object
-    if not moveresult or not self._sender then
-        return
-    end
-    for _, collision in pairs(moveresult.collisions) do
-        local ctype = collision.type
-        if ctype == "node" then
-            local pos = collision.node_pos
-            if mahiko_utils.isEarthNode(pos) and mahiko_utils.random(1, 10) == 1 then
-                core.dig_node(pos)
-            end
-            object:remove()
-            return
-        end
-        if ctype == "object" then
-            local ref = collision.object
-            local puncher = core.get_player_by_name(self._sender)
-            if mahiko_utils.canPunch(ref, puncher) then
-                mahiko_damage.punch(ref, puncher, 1, {
-                    damage_groups = {fleshy = 8, choppy = 10},
-                }, nil)
-                ref:add_velocity({x = 0, y = 0.25, z = 0})
-                object:remove()
-                return
-            end
-        end
-    end
-    if self._velocity then
-        object:set_velocity(self._velocity)
-    end
-end
-]]
 
 local function randomEarthNode(pool)
     pool = pool or {"default:stone", "default:cobble", "default:permafrost", "default:mossycobble", "default:dirt", "default:sand"}
