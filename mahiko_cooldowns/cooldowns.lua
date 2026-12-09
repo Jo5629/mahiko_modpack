@@ -100,12 +100,12 @@ function Builder:clearCachedTimers()
     self.cachedRemovals = {}
 end
 
-function Builder:iterate(f)
+function Builder:iterate(func)
     if self.timersRunning < 1 then
         return
     end
     for name, timeLeft in pairs(self.cooldowns) do
-        f(name, timeLeft, self.params[name])
+        func(name, timeLeft, self.params[name])
     end
 end
 
