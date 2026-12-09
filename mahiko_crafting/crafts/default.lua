@@ -3,7 +3,7 @@ local ESSENCE_ITEM = "mahiko_crafting:essence"
 local BLANK_SPELL = "mahiko_crafting:blank_spell"
 local FLINT = "default:flint"
 local COAL_LUMP = "default:coal_lump"
-local SLAB_STONEBLOCK = "stairs:slab_stone_block"
+local SLAB_STONEBLOCK = "stairs:slab_stone_brick"
 
 core.register_ore({
     ore_type = "scatter",
@@ -157,5 +157,5 @@ register("leech", {
 
 register("mobile_medkit", {
     "default:apple 64",
-    "default:stone_block 5",
+    "default:stone_brick 5",
 }, 12)

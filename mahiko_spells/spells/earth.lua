@@ -290,10 +290,16 @@ mahiko_spells.registerSimpleSpell("molerat", {
     end,
 })
 
-local function randomEarthNode(pool)
-    pool = pool or {"default:stone", "default:cobble", "default:permafrost", "default:mossycobble", "default:dirt", "default:sand"}
-    local index = mahiko_utils.random(#pool)
-    return pool[index]
+local nodePool = {}
+if core.get_modpath("default") then
+    nodePool = {"default:stone", "default:cobble", "default:permafrost", "default:mossycobble", "default:dirt", "default:sand"}
+elseif core.get_modpath("mcl_core") then
+    nodePool = {"mcl_core:stone", "mcl_core:cobble", "mcl_core:mossycobble", "mcl_core:dirt", "mcl_core:sand"}
+end
+
+local function randomEarthNode()
+    local index = mahiko_utils.random(#nodePool)
+    return nodePool[index]
 end
 
 mahiko_spells.registerSimpleSpell("doragate", {

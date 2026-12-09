@@ -92,6 +92,8 @@ registerNodeEntity("doragate_node", {
     end,
 })
 
+local ICE_NODE = mahiko_utils.firstExistingNode({"default:ice", "mcl_core:ice"})
+
 registerNodeEntity("nepthear_ice", {
     visual_size = {x = 0.5, y = 0.5},
     collisionbox = mahiko_utils.multTable(NODE_BOX_DEFAULT, 0.5),
@@ -100,7 +102,7 @@ registerNodeEntity("nepthear_ice", {
     lifetime = 1.25,
     maintainVelocity = true,
     activate = function(self)
-        self:setNode({name = "default:ice"})
+        self:setNode({name = ICE_NODE})
     end,
     onCollide = function(self, collision)
         local object = self.object
@@ -124,6 +126,8 @@ registerNodeEntity("nepthear_ice", {
     end,
 
 })
+
+local FIRE_NODE = mahiko_utils.firstExistingNode({"fire:basic_flame", "mcl_fire:fire"})
 
 mahiko_entities.register("mahiko_spells:hot_streak", {
     initial_properties = {
@@ -162,7 +166,7 @@ mahiko_entities.register("mahiko_spells:hot_streak", {
         local newpos = ppos - offset
         newpos.y = ppos.y + 0.15
         if core.get_node(newpos).name == "air" then
-            core.place_node(newpos, {name = "fire:basic_flame"})
+            core.place_node(newpos, {name = FIRE_NODE})
         end
     end,
 })

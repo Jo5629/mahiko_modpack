@@ -168,6 +168,21 @@ function mahiko_utils.placeNode(pos, node, placer)
     return true
 end
 
+function mahiko_utils.firstExistingNode(t)
+    for _, name in ipairs(t) do
+        if core.registered_nodes[name] then
+            return name
+        end
+    end
+    return nil
+end
+
+function mahiko_utils.getGameID()
+    local worldpath = core.get_worldpath()
+    local worldMT = Settings(worldpath .. "/world.mt")
+    return worldMT:get("gameid")
+end
+
 local function isInGroup(name, group)
     return core.get_item_group(name, group) > 0
 end

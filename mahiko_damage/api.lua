@@ -4,8 +4,10 @@ function mahiko_damage.getMultiplier(name)
     return multipliers[name]
 end
 
-function mahiko_damage.setMultiplier(name, num)
-    multipliers[name] = num
+function mahiko_damage.setMultiplier(name, def)
+    assert(def.element > 0)
+    assert(def.mult >= 1)
+    multipliers[name] = def
 end
 
 function mahiko_damage.clearMultiplier(name)
@@ -13,31 +15,19 @@ function mahiko_damage.clearMultiplier(name)
 end
 
 function mahiko_damage.punch(receiver, puncher, time_from_last_punch, tool_capabilities, dir)
-    --[[
-    if not receiver or not puncher then
-        return
-    end
-    ]]
-
-    local mult = mahiko_damage.getMultiplier(puncher:get_player_name()) or 1
-    local damageGroups = tool_capabilities.damage_groups
-    for gname, num in pairs(damageGroups) do
-        local new = num * mult
-        tool_capabilities.damage_groups[gname] = new
-    end
     receiver:punch(puncher, time_from_last_punch, tool_capabilities, dir)
 end
 
 local function particle_texture(name)
 	local ret = {name = name}
-	if minetest.features.particle_blend_clip then
+	if core.features.particle_blend_clip then
 		ret.blend = "clip"
 	end
 	return ret
 end
 
 local function add_effects(pos, radius)
-	minetest.add_particle({
+	core.add_particle({
 		pos = pos,
 		velocity = vector.new(),
 		acceleration = vector.new(),
@@ -48,7 +38,7 @@ local function add_effects(pos, radius)
 		texture = particle_texture("tnt_boom.png"),
 		glow = 15,
 	})
-	minetest.add_particlespawner({
+	core.add_particlespawner({
 		amount = 64,
 		time = 0.5,
 		minpos = vector.subtract(pos, radius / 4),

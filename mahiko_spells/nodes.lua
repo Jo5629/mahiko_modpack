@@ -19,7 +19,7 @@ end
 
 resistantNode("contaminated_dirt", {
 	description = "Contaminated Dirt",
-	tiles = {"default_dirt.png^[colorize:#00FF00:23"},
+	tiles = {"default_dirt.png^[colorize:#00FF00:41"},
 	post_effect_color = {r = 49, g = 65, b = 24, a = 245},
 	groups = {crumbly = 3, oddly_breakable_by_hand = 2},
 	damage_per_second = 2,
@@ -44,8 +44,8 @@ core.register_node("mahiko_spells:healing_slab", {
 	},
 	walkable = true,
 	tiles = {
-		{name = "default_stone_block.png^mahiko_spells_element_healing.png"},
-		{name = "default_stone_block.png"},
+		{name = "default_stone_brick.png^mahiko_spells_element_healing.png"},
+		{name = "default_stone_brick.png"},
 	},
 	groups = {cracky = 3, oddly_breakable_by_hand = 1},
 	on_timer = function(pos, elapsed, node, timeout)

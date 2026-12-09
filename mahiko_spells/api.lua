@@ -26,6 +26,10 @@ function mahiko_spells.intFromCategory(name)
     return -1
 end
 
+function mahiko_spells.categoryFromInt(i)
+    return categories[i]
+end
+
 local function registerRawSpell(name, def)
     if not name:match(":") then
         name = "mahiko_spells:" .. name

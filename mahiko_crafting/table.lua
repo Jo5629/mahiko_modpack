@@ -44,7 +44,7 @@ core.register_node("mahiko_crafting:table", {
 			align_style = "world",
 			scale = 1,
 		},
-		{name = "default_stone_block.png"},
+		{name = "default_stone_brick.png"},
 	},
 	groups = {cracky = 3, oddly_breakable_by_hand = 2},
     on_construct = function(pos)
