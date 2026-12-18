@@ -7,6 +7,10 @@ local PROPULSION_MULT = 15
 local PROPULSION_VELOCITY_Y = 5
 local WHIRLWIND_MULT = 15
 local WHIRLWIND_VELOCITY_Y = 4
+local ZEPHYR_WEAK_MULT = 8
+local ZEPHYR_WEAK_RADIUS = 4
+local ZEPHYR_STRONG_MULT = 15
+local ZEPHYR_STRONG_RADIUS = 2.25
 
 local function setGravity(name, num)
     local player = core.get_player_by_name(name)
@@ -138,38 +142,51 @@ mahiko_spells.registerSimpleSpell("microburst", {
     end,
 })
 
+
+local function zephyrPush(user, pos, object, mult)
+    if not object:is_player() then
+        local name = object:get_luaentity().name
+        if name:match("__builtin") then
+            return
+        end
+    end
+    if object == user then
+        return
+    end
+
+    mahiko_damage.punch(object, user, 1, {
+        damage_groups = {fleshy = 10, choppy = 10,}
+    }, nil)
+
+    local dir = vector.direction(pos, object:get_pos())
+    if dir.y == 0 then dir.y = 1 end
+
+    local velocity = vector.multiply(dir, mult)
+    object:add_velocity(velocity)
+end
+
 mahiko_spells.registerSimpleSpell("zephyr", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
         COLORIZE(COLORS.WIND, "Zephyr"),
-        "Left-click: push all objects around you away.",
-        --"Right-click: launch a precise gust of wind that pushes away players.",
+        "Left-click: push away all objects 4 blocks around you.",
+        "Right-click: powerfully push away all objects \n2.25 blocks around you.",
     }, "\n"),
     inventory_image = DEFAULT_SPELL_ICON,
-    _cooldown = 6,
-    on_use = function(itemstack, user, _)
+    _cooldown = {12, 16},
+    on_use = function(itemstack, user)
         local ppos = user:get_pos()
-        local objects = core.get_objects_inside_radius(user:get_pos(), 4)
+        local objects = core.get_objects_inside_radius(user:get_pos(), ZEPHYR_WEAK_RADIUS)
         for _, object in pairs(objects) do
-            if not object:is_player() then
-                local name = object:get_luaentity().name
-                if name:match("__builtin") then
-                    goto continue
-                end
-            end
-            if object == user then
-                goto continue
-            end
-
-            mahiko_damage.punch(object, user, 1, {
-                damage_groups = {fleshy = 10, choppy = 10,}
-            }, nil)
-
-            local dir = vector.direction(ppos, object:get_pos())
-            dir.y = dir.y * 1.2
-            local velocity = vector.multiply(dir, 25)
-            object:add_velocity(velocity)
-            ::continue::
+            zephyrPush(user, ppos, object, ZEPHYR_WEAK_MULT)
+        end
+        return true
+    end,
+    _on_rightclick = function(itemstack, user)
+        local ppos = user:get_pos()
+        local objects = core.get_objects_inside_radius(user:get_pos(), ZEPHYR_STRONG_RADIUS)
+        for _, object in pairs(objects) do
+            zephyrPush(user, ppos, object, ZEPHYR_STRONG_MULT)
         end
         return true
     end,

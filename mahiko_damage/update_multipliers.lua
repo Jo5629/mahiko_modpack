@@ -1,4 +1,4 @@
-local INTERVAL = 0.25
+local INTERVAL = 0.5
 local HOTBAR_SIZE = 8
 local MULTIPLIERS = {
     [3] = 1.5,

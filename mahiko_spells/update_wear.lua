@@ -76,7 +76,7 @@ end
 
 -- Updating the cooldowns every ~0.01s creates unnecessary
 -- CPU load, so the cooldowns have a timer.
-local UPDATE_INTERVAL = 0.25
+local UPDATE_INTERVAL = 0.5
 local elapsed = 0
 core.register_globalstep(function(dtime)
     elapsed = elapsed + dtime

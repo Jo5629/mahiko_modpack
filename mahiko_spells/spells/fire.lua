@@ -5,7 +5,7 @@ local DEFAULT_SPELL_ICON = "mahiko_spells_element_fire.png"
 local HOTHANDS_DMG_INTERVAL = 1
 local HOTSTREAK_SPEED_MULT = 2.5
 local FIREBALL_OFFSET_Y = 1.25
-local MULTIPLER = mahiko_damage.multipliers.init(ELEMENT_INT)
+local MULTIPLIER = mahiko_damage.multipliers.init(ELEMENT_INT)
 
 mahiko_spells.registerFancySpell("hot_hands", {
     groups = {mahiko_element = ELEMENT_INT},
@@ -57,7 +57,7 @@ mahiko_spells.registerFancySpell("hot_hands", {
             full_punch_interval = HOTHANDS_DMG_INTERVAL,
         }, nil)
         ]]
-        MULTIPLER:punch(receiver, hitter, HOTHANDS_DMG_INTERVAL, {
+        MULTIPLIER:punch(receiver, hitter, HOTHANDS_DMG_INTERVAL, {
             damage_groups = {fleshy = 2, choppy = 2},
             full_punch_interval = HOTHANDS_DMG_INTERVAL,
         }, nil)

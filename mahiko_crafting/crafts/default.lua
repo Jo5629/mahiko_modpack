@@ -157,5 +157,5 @@ register("leech", {
 
 register("mobile_medkit", {
     "default:apple 64",
-    "default:stone_brick 5",
+    "default:stonebrick 8",
 }, 12)
