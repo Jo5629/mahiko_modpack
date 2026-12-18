@@ -4,9 +4,7 @@ local ELEMENT_INT = mahiko_spells.intFromCategory("fire")
 local DEFAULT_SPELL_ICON = "mahiko_spells_element_fire.png"
 local HOTHANDS_DMG_INTERVAL = 1
 local HOTSTREAK_SPEED_MULT = 2.5
-local FIREBALL_VELOCITY_MULT = 30
 local FIREBALL_OFFSET_Y = 1.25
-local FIREBALL_LIFETIME = 3
 local MULTIPLER = mahiko_damage.multipliers.init(ELEMENT_INT)
 
 mahiko_spells.registerFancySpell("hot_hands", {

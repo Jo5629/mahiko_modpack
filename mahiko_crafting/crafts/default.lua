@@ -94,7 +94,7 @@ register("hurler", {
     "default:dirt 4",
 }, 4)
 
-register("masonry", {
+register("bargland", {
     "default:stone 3",
     "default:pick_steel",
 }, 4)

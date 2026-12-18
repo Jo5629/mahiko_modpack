@@ -5,13 +5,12 @@ local DEFAULT_SPELL_ICON = "mahiko_spells_element_earth.png"
 local CONTAMINATED_DIRT = "mahiko_spells:contaminated_dirt"
 local HURLER_PPOS_OFFSET_Y = 1.15
 local HURLER_PPOS_MULT = 1.5
-local HURLER_VELOCITY_MULT = 30
-local HURLER_NODE_DESPAWN = 3
-local MASONRY_WIDTH = 5 -- Must be an odd integer.
-local MASONRY_HEIGHT = 4
-local MASONRY_OFFSET = function(w, h)
-    w = w or MASONRY_WIDTH
-    h = h or MASONRY_HEIGHT
+local BARGLAND_WIDTH = 5 -- Must be an odd integer.
+local BARGLAND_HEIGHT = 4
+local BARGLAND_PLACE_INTERVAL = 0.05
+local BARGLAND_OFFSET = function(w, h)
+    w = w or BARGLAND_WIDTH
+    h = h or BARGLAND_HEIGHT
     local offset = (w - 1) / 2
     return {
         x = {
@@ -39,7 +38,6 @@ local MOLERAT_DIRECTIONS = {
     E = vector.new(-1, 0, 0),
     W = vector.new(1, 0, 0),
 }
-local DORAGATE_MULT = 75
 
 local posCache = {}
 mahiko_spells.registerSimpleSpell("hurler", {
@@ -94,10 +92,10 @@ mahiko_spells.registerSimpleSpell("hurler", {
     end,
 })
 
-mahiko_spells.registerSimpleSpell("masonry", {
+mahiko_spells.registerSimpleSpell("bargland", {
     groups = {mahiko_element = ELEMENT_INT},
     description = table.concat({
-        COLORIZE(COLORS.EARTH, "Masonry"),
+        COLORIZE(COLORS.EARTH, "Bargland"),
         "Left-click: build a four-block tall pillar.",
         "Right-click: build a five by four wall."
     }, "\n"),
@@ -109,8 +107,8 @@ mahiko_spells.registerSimpleSpell("masonry", {
         end
 
         local top = pointed_thing.under
-        local offset = MASONRY_HEIGHT
-        for i = 1, MASONRY_HEIGHT do
+        local offset = BARGLAND_HEIGHT
+        for i = 1, BARGLAND_HEIGHT do
             local test = vector.new(top.x, top.y + i, top.z)
             if core.get_node(test).name ~= "air" then
                 offset = i - 1
@@ -136,7 +134,7 @@ mahiko_spells.registerSimpleSpell("masonry", {
         end
 
         local pointed = pointed_thing.under
-        local positions = mahiko_utils.getNodes(user, pointed, MASONRY_WIDTH, MASONRY_HEIGHT, MASONRY_OFFSET)
+        local positions = mahiko_utils.getNodes(user, pointed, BARGLAND_WIDTH, BARGLAND_HEIGHT, BARGLAND_OFFSET)
         table.sort(positions, function(a, b)
             return a.y < b.y
         end)
@@ -147,8 +145,8 @@ mahiko_spells.registerSimpleSpell("masonry", {
                 goto continue
             end
             core.remove_node(oldpos)
-            local pos = vector.new(oldpos.x, oldpos.y + MASONRY_HEIGHT, oldpos.z)
-            core.after(0.05 * i, function(pos, node)
+            local pos = vector.new(oldpos.x, oldpos.y + BARGLAND_HEIGHT, oldpos.z)
+            core.after(BARGLAND_PLACE_INTERVAL * i, function(pos, node)
                 core.set_node(pos, node)
             end, pos, oldnode)
             ::continue::
@@ -156,6 +154,7 @@ mahiko_spells.registerSimpleSpell("masonry", {
         return true
     end,
 })
+core.register_alias_force("mahiko_spells:masonry", "mahiko_spells:bargland") -- Older version support.
 
 mahiko_spells.registerSimpleSpell("excavator", {
     groups = {mahiko_element = ELEMENT_INT},
@@ -331,14 +330,3 @@ mahiko_spells.registerSimpleSpell("doragate", {
         return true
     end,
 })
-
---[[ USE THIS IN THE FUTURE?
-mahiko_spells.registerSimpleSpell("bargland", {
-    groups = {mahiko_element = ELEMENT_INT},
-    description = table.concat({
-        COLORIZE(COLORS.EARTH, "Bargland"),
-        "Left-click: form a large wall from the ground."
-    }, "\n"),
-    inventory_image = DEFAULT_SPELL_ICON,
-})
-]]

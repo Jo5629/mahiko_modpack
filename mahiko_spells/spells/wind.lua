@@ -138,6 +138,43 @@ mahiko_spells.registerSimpleSpell("microburst", {
     end,
 })
 
+mahiko_spells.registerSimpleSpell("zephyr", {
+    groups = {mahiko_element = ELEMENT_INT},
+    description = table.concat({
+        COLORIZE(COLORS.WIND, "Zephyr"),
+        "Left-click: push all objects around you away.",
+        --"Right-click: launch a precise gust of wind that pushes away players.",
+    }, "\n"),
+    inventory_image = DEFAULT_SPELL_ICON,
+    _cooldown = 6,
+    on_use = function(itemstack, user, _)
+        local ppos = user:get_pos()
+        local objects = core.get_objects_inside_radius(user:get_pos(), 4)
+        for _, object in pairs(objects) do
+            if not object:is_player() then
+                local name = object:get_luaentity().name
+                if name:match("__builtin") then
+                    goto continue
+                end
+            end
+            if object == user then
+                goto continue
+            end
+
+            mahiko_damage.punch(object, user, 1, {
+                damage_groups = {fleshy = 10, choppy = 10,}
+            }, nil)
+
+            local dir = vector.direction(ppos, object:get_pos())
+            dir.y = dir.y * 1.2
+            local velocity = vector.multiply(dir, 25)
+            object:add_velocity(velocity)
+            ::continue::
+        end
+        return true
+    end,
+})
+
 --[[
 mahiko_spells.registerSimpleSpell("waldgose", {
     groups = {mahiko_element = ELEMENT_INT},

@@ -48,9 +48,7 @@ mahiko_spells.registerFancySpell("barracuda", {
             liquid_fluidity = BARRACUDA_FLUIDITY_MULT,
             liquid_sink = BARRACUDA_SINK_MULT,
         })
-        return true, {
-            interval = 0,
-        }
+        return true, {interval = 0}
     end,
     _on_step = function(id, dtime, params)
         if params.mode ~= "down" then
@@ -209,9 +207,7 @@ mahiko_spells.registerSimpleSpell("frostbite", {
     on_use = function(itemstack, user, pointed_thing)
         if pointed_thing.type == "node" then
             tryPowderedSnow(pointed_thing.above, user)
-            return true
-        end
-        if pointed_thing.type == "object" then
+        elseif pointed_thing.type == "object" then
             local ref = pointed_thing.ref
             local pos = ref:get_pos()
             pos = {
@@ -223,6 +219,7 @@ mahiko_spells.registerSimpleSpell("frostbite", {
             pos.y = pos.y + 1
             tryPowderedSnow(pos, user)
         end
+        return true
     end,
     _on_rightclick = function(itemstack, user, pointed_thing)
         if pointed_thing.type ~= "node" then
